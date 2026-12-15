@@ -13,6 +13,8 @@ Banking-Demo aus Spring-Boot-Microservices nach Domain-Driven Design. Gradle-Mul
 
 Infrastruktur über `compose.yml`: Kafka (9092 Host / 9093 intern), Keycloak (Host 8081, Realm `myRealm`), je Service eine PostgreSQL (5432–5436).
 
+Anmeldung: OAuth2/OpenID Connect über Keycloak. Webseiten nutzen den Authorization Code Flow mit PKCE (`keycloak.js`), jeder Service prüft das JWT selbst als Resource Server (`SecurityConfig`). Details in `docs/index.html`, Abschnitt OAuth2.
+
 Kafka-Topics: `payment-requested` (girokonto → zahlung), `payment-completed` (zahlung → girokonto), `inhaber-deleted` (kunde → girokonto).
 Der genaue Ablauf steht in `event_digramm.txt`, `Sequenzdiagramm.txt` und `Architekturdiagramm.txt`. Bei Änderungen am Ablauf diese Dateien mitpflegen.
 
