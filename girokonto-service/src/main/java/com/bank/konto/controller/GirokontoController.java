@@ -16,6 +16,7 @@ import com.bank.konto.execptions.NoGirokontoFoundException; // Importiert die Ex
 import com.bank.konto.service.GirokontoService; // Importiert den Service für Girokonten
 import com.bank.konto.strategy.KartenPaymentStrategy; // Importiert die Karten-Zahlungsstrategie
 import com.bank.konto.strategy.PaymentStrategy; // Importiert das PaymentStrategy-Interface
+import com.bank.konto.strategy.SepaPaymentStrategy; // Importiert die SEPA-Zahlungsstrategie
 
 import org.springframework.http.*; // Importiert HTTP-Klassen
 import java.time.LocalDate; // Importiert LocalDate für Datumsangaben
@@ -139,6 +140,34 @@ public class GirokontoController {
                 event.getHaendler(),
                 kafkaTemplate);
         strategy.executePayment(girokonto, event.getBetrag(), event.getVerwendungszweck());
+    }
+
+    // SEPA-Überweisung anfragen. Gebucht wird asynchron, deshalb 202 statt 200.
+    @Operation(summary = "SEPA-Überweisung anfragen")
+    @PostMapping("/{iban}/sepapayment")
+    public ResponseEntity<String> requestSepaPayment(
+            @PathVariable String iban,
+            @RequestBody PaymentRequestDTO paymentRequest) {
+
+        if (paymentRequest.getBetrag() == null || !paymentRequest.getBetrag().isPositiv()) {
+            return ResponseEntity.badRequest().body("Betrag muss größer als 0 sein.");
+        }
+        // Ohne diese Angaben würde der zahlungs-service das Event verwerfen
+        if (istLeer(paymentRequest.getEmpfaengerIban()) || istLeer(paymentRequest.getEmpfaengerName())) {
+            return ResponseEntity.badRequest().body("Empfänger-IBAN und Empfänger-Name sind erforderlich.");
+        }
+
+        Girokonto girokonto = service.findByIban(iban);
+
+        PaymentStrategy strategy = new SepaPaymentStrategy(paymentRequest.getEmpfaengerIban(),
+                paymentRequest.getEmpfaengerName(),
+                kafkaTemplate);
+        strategy.executePayment(girokonto, paymentRequest.getBetrag(), paymentRequest.getVerwendungszweck());
+        return ResponseEntity.accepted().build();
+    }
+
+    private static boolean istLeer(String wert) {
+        return wert == null || wert.isBlank();
     }
 
     // Konto löschen

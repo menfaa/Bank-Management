@@ -73,6 +73,7 @@ dependencies {
     // Spring Boot Starter Test (JUnit, Mockito, @WebMvcTest, etc.)
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-security-test' // jwt() für MockMvc
 }
 
 tasks.named('test') {

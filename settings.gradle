@@ -1,2 +1,7 @@
+plugins {
+    // Lädt ein fehlendes JDK für die Toolchain (Java 17) automatisch herunter
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
 rootProject.name = 'gradle-ddd-girokonto'
 include 'admin-server','bank-common', 'girokonto-service', 'kunden-service', 'zahlungs-service'
