@@ -107,11 +107,13 @@ public class GirokontoService {
         Optional<Girokonto> konto = repository.findByIban(iban);
         if (konto.isPresent()) {
             Girokonto girokonto = konto.get();
-            // Erzeuge einen neuen Kontoauszug (oder Buchung)
+            // Eine Zahlung ist immer eine Auszahlung und wird deshalb negativ gebucht.
+            // Math.abs verhindert, dass ein negativer Zahlungsbetrag das Guthaben erhöht.
+            Betrag abbuchung = new Betrag(-Math.abs(event.getBetrag()));
             Kontoauszug auszug = new Kontoauszug(
                     new IBAN(event.getGirokontoIban()),
                     LocalDate.now(),
-                    new Betrag(event.getBetrag()),
+                    abbuchung,
                     event.getVerwendungszweck());
             girokonto.addKontoauszug(auszug);
             repository.save(girokonto);

@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bank-Management Dokumentation</title>
+<meta name="claude:search" content="Technische Dokumentation eines Banking-Demos aus Spring-Boot-Microservices mit Kafka, Keycloak und PostgreSQL. Die Seite zeigt ein Architekturdiagramm, den Zahlungsablauf, die eingesetzten Technologien, Docker- und Kubernetes-Betrieb, eine Startanleitung und die Einbindung von Claude Code mit Agents, Skills und Hooks. Projekt-README, Entwicklerhandbuch, Betriebsanleitung.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e6eef7);--sky:light-dark(#4fb3e8,#123a5c);--skyink:light-dark(#10223a,#e6eef7);--acc:#ff7a1a;--mute:light-dark(#4a5b70,#9fb2c8);--line:light-dark(#d5dee8,#24384f);--panel:light-dark(#f3f8fc,#102236);--code:light-dark(#0f2033,#06101c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(26px,3.2vw,36px);margin-top:.2em}
+h3{font-size:20px;margin-top:1.4em}
+p{max-width:70ch}
+a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
+.hero{background:var(--sky);color:var(--skyink)}
+.lead{font-size:18px;max-width:62ch}
+.facts{display:flex;flex-wrap:wrap;gap:12px 36px;margin:22px 0 0}
+.facts div{display:flex;flex-direction:column}
+.facts b{font:700 30px/1 Outfit,sans-serif}
+.facts span{font-size:14px}
+figure{margin:28px 0 0}
+figure svg{width:100%;height:auto;display:block;max-width:1100px}
+.diag{overflow-x:auto;background:var(--bg);color:var(--ink);border-radius:14px;padding:16px}
+.diag svg{min-width:720px}
+figcaption{font-size:14px;margin-top:10px;max-width:80ch}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;padding:10px 12px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--panel);outline:2px solid var(--acc)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+section{border-bottom:1px solid var(--line)}
+section.alt{background:var(--panel)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card h3{margin-top:0}
+.steps{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.steps li>i{font:700 20px/44px Outfit,sans-serif;font-style:normal;text-align:center;border-radius:50%;background:var(--sky);color:var(--skyink);height:44px}
+.steps li.hot>i{background:var(--acc);color:#10223a}
+.steps b{display:block}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:Outfit,sans-serif;font-size:15px}
+.tbl{overflow-x:auto}
+code{font:14px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+td code,p code,li code{background:var(--panel);padding:1px 5px;border-radius:4px}
+section.alt td code,section.alt p code,section.alt li code{background:var(--bg)}
+.codebox{position:relative;margin:12px 0}
+pre{overflow-x:auto;background:var(--code);color:#e6eef7;border-radius:10px;padding:16px;margin:0;font:14px/1.5 ui-monospace,Consolas,monospace}
+.copy{position:absolute;top:8px;right:8px;min-height:36px;padding:6px 12px;border-radius:8px;border:1px solid #35506d;background:#17304a;color:#e6eef7;font:600 13px Inter,sans-serif;cursor:pointer}
+.copy:focus-visible{outline:2px solid var(--acc)}
+.note{border-left:4px solid var(--acc);padding:10px 14px;background:var(--panel);border-radius:0 8px 8px 0;max-width:80ch}
+section.alt .note{background:var(--bg)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--acc);color:#10223a}
+.tag.ok{background:var(--sky);color:var(--skyink)}
+ul{padding-left:1.2em}li{margin:4px 0}
+footer{font-size:14px;color:var(--mute)}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header id="top" class="band hero">
+<div class="wrap">
+<h1>Bank-Management: drei Fach-Services, ein Befehl zum Starten</h1>
+<p class="lead">Ein Banking-Demo nach Domain-Driven Design. Girokonto, Kunde und Zahlung sind eigene Spring-Boot-Services mit eigener PostgreSQL-Datenbank. Sie sprechen über Kafka-Events und über REST mit JWT aus Keycloak. Mit JDK 17 und Docker läuft alles lokal über <code>docker compose up</code>. Keycloak muss beim ersten Start einmal von Hand eingerichtet werden.</p>
+<div class="facts">
+<div><b>5</b><span>Gradle-Module</span></div>
+<div><b>11</b><span>Container in Compose</span></div>
+<div><b>3</b><span>Kafka-Topics</span></div>
+<div><b>Java 17</b><span>Spring Boot 4.0.1</span></div>
+</div>
+<figure>
+<div class="diag">
+<svg viewBox="0 0 980 480" role="img" aria-label="Architektur: Client holt Token bei Keycloak und ruft den Girokonto-Service per REST. Girokonto fragt den Kunden-Service per REST. Girokonto, Kunden- und Zahlungs-Service tauschen Events über Kafka aus. Jeder Service hat eine eigene PostgreSQL-Datenbank. Der Admin-Server überwacht alle Services." font-family="Inter,sans-serif" font-size="13">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+<marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff7a1a"/></marker>
+</defs>
+<g fill="none" stroke="currentColor" stroke-width="1.6">
+<rect x="20" y="40" width="170" height="64" rx="10"/>
+<rect x="20" y="300" width="170" height="64" rx="10"/>
+<rect x="280" y="40" width="200" height="72" rx="10" stroke-width="2.4"/>
+<rect x="280" y="300" width="200" height="72" rx="10" stroke-width="2.4"/>
+<rect x="780" y="40" width="180" height="72" rx="10" stroke-width="2.4"/>
+<rect x="780" y="300" width="180" height="64" rx="10" stroke-dasharray="5 4"/>
+<rect x="20" y="400" width="140" height="44" rx="22"/>
+<rect x="280" y="400" width="150" height="44" rx="22"/>
+<rect x="280" y="140" width="150" height="44" rx="22"/>
+<rect x="780" y="140" width="150" height="44" rx="22"/>
+<rect x="780" y="400" width="150" height="44" rx="22"/>
+</g>
+<rect x="560" y="180" width="170" height="96" rx="12" fill="#ff7a1a" fill-opacity=".14" stroke="#ff7a1a" stroke-width="2.4"/>
+<g fill="currentColor" text-anchor="middle">
+<text x="105" y="68" font-weight="600">Client</text><text x="105" y="88" font-size="12">Browser, .http, curl</text>
+<text x="105" y="328" font-weight="600">Keycloak 24</text><text x="105" y="348" font-size="12">:8081, Realm myRealm</text>
+<text x="380" y="70" font-weight="600" font-size="14">girokonto-service</text><text x="380" y="90" font-size="12">:9000, Debug :5005</text>
+<text x="380" y="330" font-weight="600" font-size="14">kunden-service</text><text x="380" y="350" font-size="12">:9001, /api/inhaber</text>
+<text x="870" y="70" font-weight="600" font-size="14">zahlungs-service</text><text x="870" y="90" font-size="12">:9002, /api/payments</text>
+<text x="870" y="328" font-weight="600">admin-server</text><text x="870" y="348" font-size="12">:8085, Actuator aller</text>
+<text x="645" y="218" font-weight="700" font-size="15">Kafka (KRaft)</text><text x="645" y="240" font-size="12">extern :9092</text><text x="645" y="258" font-size="12">intern kafka:9093</text>
+<text x="90" y="427" font-size="12">PostgreSQL :5435</text>
+<text x="355" y="427" font-size="12">PostgreSQL :5433</text>
+<text x="355" y="167" font-size="12">PostgreSQL :5432</text>
+<text x="855" y="167" font-size="12">PostgreSQL :5434</text>
+<text x="855" y="427" font-size="12">PostgreSQL :5436</text>
+</g>
+<g stroke="currentColor" stroke-width="1.6" fill="none">
+<line x1="190" y1="72" x2="276" y2="72" marker-end="url(#ar)"/>
+<line x1="105" y1="104" x2="105" y2="296" marker-end="url(#ar)"/>
+<line x1="280" y1="336" x2="194" y2="336" marker-end="url(#ar)" stroke-dasharray="4 3"/>
+<line x1="455" y1="112" x2="455" y2="296" marker-end="url(#ar)"/>
+<line x1="355" y1="112" x2="355" y2="138"/>
+<line x1="355" y1="372" x2="355" y2="398"/>
+<line x1="90" y1="364" x2="90" y2="398"/>
+<line x1="855" y1="112" x2="855" y2="138"/>
+<line x1="855" y1="364" x2="855" y2="398"/>
+</g>
+<g stroke="#ff7a1a" stroke-width="2" fill="none">
+<line x1="480" y1="88" x2="596" y2="178" marker-end="url(#ara)"/>
+<line x1="572" y1="180" x2="486" y2="112" marker-end="url(#ara)"/>
+<line x1="730" y1="190" x2="776" y2="102" marker-end="url(#ara)"/>
+<line x1="790" y1="112" x2="716" y2="180" marker-end="url(#ara)"/>
+<line x1="480" y1="330" x2="574" y2="278" marker-end="url(#ara)"/>
+</g>
+<g fill="currentColor" font-size="12">
+<text x="196" y="62">REST + JWT</text>
+<text x="112" y="200">1. Token holen</text>
+<text x="200" y="328">prüft JWT</text>
+<text x="462" y="210">GET Inhaber</text><text x="462" y="226">mit JWT</text>
+<text x="548" y="118" text-anchor="middle">payment-requested →</text>
+<text x="510" y="150" text-anchor="end">← payment-completed</text>
+<text x="790" y="200">payment-requested →</text>
+<text x="660" y="140" text-anchor="end">← payment-completed</text>
+<text x="500" y="292" text-anchor="start">inhaber-deleted</text>
+</g>
+</svg>
+</div>
+<figcaption>Jeder Fach-Service besitzt seine Datenbank allein. Andere Services erreichen sie nur über Kafka (orange) oder REST mit weitergereichtem JWT. Alle Services prüfen Tokens gegen die JWK-Schlüssel von Keycloak.</figcaption>
+</figure>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Abschnitte">
+<a href="#architektur">Architektur</a>
+<a href="#ablauf">Zahlungsablauf</a>
+<a href="#uml">UML-Diagramme</a>
+<a href="#technik">Technologien</a>
+<a href="#docker">Docker</a>
+<a href="#kubernetes">Kubernetes</a>
+<a href="#starten">Starten</a>
+<a href="#claude">Claude</a>
+<a href="#baustellen">Baustellen</a>
+<a href="#fehler">Fehlerbehebung</a>
+</nav>
+
+<section id="architektur" class="band">
+<div class="wrap">
+<h2>Architektur: drei Bounded Contexts und ein kleiner Shared Kernel</h2>
+<p>Das Repo ist ein Gradle-Multi-Modul-Projekt (<code>settings.gradle</code>). Jeder Fach-Service hat dieselbe Paketstruktur: <code>controller</code>, <code>service</code>, <code>domain</code>, <code>repository</code>, <code>facory</code>, <code>execptions</code>, <code>middleware</code>, <code>config</code>. Die Tippfehler in <code>facory</code> und <code>execptions</code> sind die echten Paketnamen.</p>
+<div class="tbl"><table class="stack">
+<thead><tr><th>Modul</th><th>Port</th><th>Fachlicher Kern</th><th>DDD-Bausteine</th></tr></thead>
+<tbody>
+<tr><td><code>girokonto-service</code></td><td>9000</td><td>Girokonto, Kontoauszug, Kontostand. Löst Zahlungen aus und bucht sie nach Abschluss.</td><td>Aggregate Root <code>Girokonto</code>, Factory, Strategy (Karte/SEPA), Observer (E-Mail/Push)</td></tr>
+<tr><td><code>kunden-service</code></td><td>9001</td><td>Kontoinhaber. Beim Löschen geht <code>InhaberDeletedEvent</code> an Kafka.</td><td>Aggregate Root <code>Inhaber</code>, Factory, Repository</td></tr>
+<tr><td><code>zahlungs-service</code></td><td>9002</td><td>Kartenzahlung und SEPA-Überweisung. Meldet <code>PaymentCompletedEvent</code>.</td><td><code>Zahlung</code> mit Unterklassen <code>Kartenzahlung</code> und <code>SEPAUeberweisung</code></td></tr>
+<tr><td><code>bank-common</code></td><td>–</td><td>Shared Kernel: <code>Betrag</code>, <code>IBAN</code>, <code>InhaberID</code> und alle Events</td><td>Value Objects als Records mit <code>@ValueObject</code> und <code>@Embeddable</code></td></tr>
+<tr><td><code>admin-server</code></td><td>8085</td><td>Spring Boot Admin: zeigt Health, Metriken und Logs aller Services</td><td>–</td></tr>
+</tbody></table></div>
+<h3>REST-Schnittstellen</h3>
+<div class="tbl"><table class="stack">
+<thead><tr><th>Service</th><th>Methode und Pfad</th><th>Zweck</th></tr></thead>
+<tbody>
+<tr><td>girokonto</td><td><code>GET /api/girokonten</code>, <code>GET /api/girokonten/{iban}</code></td><td>Konten lesen</td></tr>
+<tr><td>girokonto</td><td><code>GET /api/girokonten/kontoauszuege/{iban}</code></td><td>Konto mit Auszügen</td></tr>
+<tr><td>girokonto</td><td><code>POST /api/girokonten</code></td><td>Konto anlegen. Prüft vorher den Inhaber im kunden-service.</td></tr>
+<tr><td>girokonto</td><td><code>POST /api/girokonten/{iban}/kartenpayment</code></td><td>Kartenzahlung auslösen (Kafka)</td></tr>
+<tr><td>girokonto</td><td><code>POST /api/girokonten/{iban}/sepapayment</code></td><td>SEPA-Überweisung auslösen (Kafka). Antwortet mit 202, weil erst danach gebucht wird.</td></tr>
+<tr><td>girokonto</td><td><code>DELETE /api/girokonten/{iban}</code></td><td>Konto löschen</td></tr>
+<tr><td>kunden</td><td><code>GET, POST /api/inhaber</code>, <code>GET, DELETE /api/inhaber/{inhaberId}</code></td><td>Inhaber verwalten</td></tr>
+<tr><td>zahlungs</td><td><code>GET, POST /api/payments</code>, <code>POST /api/payments/sepa</code>, <code>POST /api/payments/karte</code>, <code>GET /api/payments/{id}</code></td><td>Zahlungen direkt</td></tr>
+</tbody></table></div>
+<p>Thymeleaf-Seiten liegen unter <code>/</code> und <code>/girokonten</code> (girokonto) sowie <code>/inhaber</code> (kunden). Swagger-UI gibt es unter <code>/swagger-ui.html</code>, Actuator unter <code>/actuator</code>. Klassen- und Sequenzdiagramme stehen im Abschnitt <a href="#uml">Technische Architektur</a>.</p>
+</div>
+</section>
+
+<section id="ablauf" class="band alt">
+<div class="wrap">
+<h2>Zahlungsablauf: eine Kartenzahlung braucht zwei Events</h2>
+<p>Die Buchung erscheint erst nach kurzer Verzögerung im Konto, denn das System ist eventual consistent.</p>
+<ol class="steps">
+<li><i>1</i><div><b>Client → girokonto-service</b><code>POST /api/girokonten/{iban}/kartenpayment</code> mit JWT, Betrag, Verwendungszweck, Kartennummer und Händler.</div></li>
+<li><i>2</i><div><b>KartenPaymentStrategy</b>erzeugt ein <code>PaymentRequestedEvent</code> und sendet es auf das Topic <code>payment-requested</code>.</div></li>
+<li class="hot"><i>3</i><div><b>zahlungs-service: PaymentRequestedListener</b>Mit Kartennummer und Händler wird es eine Kartenzahlung, mit Empfänger-IBAN eine SEPA-Überweisung. Danach speichert <code>ZahlungsService.saveZahlung</code> in die Zahlungs-DB.</div></li>
+<li><i>4</i><div><b>zahlungs-service → Kafka</b>sendet <code>PaymentCompletedEvent</code> auf das Topic <code>payment-completed</code>.</div></li>
+<li class="hot"><i>5</i><div><b>girokonto-service: PaymentEventListener</b>ruft <code>addKontoauszugNachZahlung</code> auf. Das fügt einen Kontoauszug hinzu und aktualisiert den Kontostand im Aggregat.</div></li>
+<li><i>6</i><div><b>Client</b>liest <code>GET /api/girokonten/kontoauszuege/{iban}</code> und sieht die Buchung.</div></li>
+</ol>
+<p>Ein dritter Fluss: Wird ein Inhaber gelöscht, sendet der kunden-service <code>inhaber-deleted</code>. Der <code>GirokontoKafkaListener</code> löscht dann alle Konten dieses Inhabers. Die Event-Typen werden über Aliasse in <code>KafkaConfig</code> zugeordnet (<code>payment_completed</code>, <code>inhaber_deleted</code>).</p>
+</div>
+</section>
+
+<section id="uml" class="band">
+<div class="wrap">
+<h2>Technische Architektur: Klassen und Abläufe in UML</h2>
+<p>Die Diagramme zeigen den Stand im Quellcode. Getter, Setter und Konstruktoren sind weggelassen. Die Übersicht aller Services steht im <a href="#top">Architekturdiagramm am Seitenanfang</a>.</p>
+<p class="note">Lesehilfe: gefüllte Raute = besitzt (Komposition), leeres Dreieck = erbt oder implementiert, gestrichelt mit offener Spitze = Abhängigkeit. In den Sequenzdiagrammen sind Kafka-Events orange und Antworten gestrichelt.</p>
+
+<h3>Klassendiagramm: Shared Kernel (bank-common)</h3>
+<figure><div class="diag">
+<svg viewBox="0 0 1060 330" role="img" aria-label="Klassendiagramm bank-common: drei Events und die Value Objects Betrag und InhaberID" font-family="Inter,sans-serif" font-size="12"><defs>
+<marker id="uInh" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L11 6L1 11z" style="fill:var(--bg)" stroke="currentColor"/></marker>
+<marker id="uDep" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 1L11 6L2 11" fill="none" stroke="currentColor" stroke-width="1.4"/></marker>
+<marker id="uCall" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L11 6L1 11z" fill="currentColor"/></marker>
+<marker id="uEvt" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L11 6L1 11z" fill="#ff7a1a"/></marker>
+<marker id="uCom" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="16" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 5L8 1L15 5L8 9z" fill="currentColor"/></marker>
+</defs>
+<rect x="20" y="20" width="270" height="154" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="155" y="36" text-anchor="middle" font-size="11">«Event»</text><text x="155" y="52" text-anchor="middle" font-weight="600" font-size="13">PaymentRequestedEvent</text><line x1="20" y1="62" x2="290" y2="62" stroke="currentColor"/><text x="29" y="79">girokontoIban: String</text><text x="29" y="96">betrag: Betrag</text><text x="29" y="113">verwendungszweck: String</text><text x="29" y="130">datum: LocalDate</text><text x="29" y="147">kartennummer, haendler: String</text><text x="29" y="164">empfaengerIban, empfaengerName: String</text>
+<rect x="400" y="20" width="200" height="113" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="500" y="36" text-anchor="middle" font-size="11">«ValueObject, record»</text><text x="500" y="52" text-anchor="middle" font-weight="600" font-size="13">Betrag</text><line x1="400" y1="62" x2="600" y2="62" stroke="currentColor"/><text x="409" y="79">wert: double</text><line x1="400" y1="89" x2="600" y2="89" stroke="currentColor"/><text x="409" y="106">isPositiv(): boolean</text><text x="409" y="123">isNegativ(): boolean</text>
+<rect x="20" y="200" width="270" height="103" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="155" y="216" text-anchor="middle" font-size="11">«Event»</text><text x="155" y="232" text-anchor="middle" font-weight="600" font-size="13">PaymentCompletedEvent</text><line x1="20" y1="242" x2="290" y2="242" stroke="currentColor"/><text x="29" y="259">girokontoIban, zahlungId: String</text><text x="29" y="276">zahlungsart, verwendungszweck: String</text><text x="29" y="293">betrag: double</text>
+<rect x="810" y="20" width="200" height="69" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="910" y="36" text-anchor="middle" font-size="11">«Event»</text><text x="910" y="52" text-anchor="middle" font-weight="600" font-size="13">InhaberDeletedEvent</text><line x1="810" y1="62" x2="1010" y2="62" stroke="currentColor"/><text x="819" y="79">inhaberId: InhaberID</text>
+<rect x="810" y="180" width="200" height="69" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="910" y="196" text-anchor="middle" font-size="11">«ValueObject»</text><text x="910" y="212" text-anchor="middle" font-weight="600" font-size="13">InhaberID</text><line x1="810" y1="222" x2="1010" y2="222" stroke="currentColor"/><text x="819" y="239">value: String</text>
+<rect x="400" y="180" width="200" height="69" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="500" y="196" text-anchor="middle" font-size="11">«ValueObject»</text><text x="500" y="212" text-anchor="middle" font-weight="600" font-size="13">IBAN</text><line x1="400" y1="222" x2="600" y2="222" stroke="currentColor"/><text x="409" y="239">value: String</text>
+<polyline points="290,70 400,70" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#uDep)"/><text x="345" y="63" text-anchor="middle" font-size="11">betrag</text>
+<polyline points="910,89 910,180" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#uDep)"/><text x="918" y="138.5" text-anchor="start" font-size="11">inhaberId</text>
+
+</svg>
+</div><figcaption>Kartenzahlung und SEPA-Überweisung nutzen dasselbe <code>PaymentRequestedEvent</code>. Je nach Zahlungsart bleiben die Felder der anderen Art leer.</figcaption></figure>
+<h3>Klassendiagramm: Domäne Girokonto</h3>
+<figure><div class="diag">
+<svg viewBox="0 0 1060 400" role="img" aria-label="Klassendiagramm Girokonto-Domäne: Girokonto ist Aggregate Root und besitzt Kontoauszüge und Kontostand" font-family="Inter,sans-serif" font-size="12">
+<rect x="20" y="20" width="180" height="69" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="110" y="36" text-anchor="middle" font-size="11">«ValueObject»</text><text x="110" y="52" text-anchor="middle" font-weight="600" font-size="13">IBAN</text><line x1="20" y1="62" x2="200" y2="62" stroke="currentColor"/><text x="29" y="79">value: String</text>
+<rect x="20" y="150" width="180" height="69" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="110" y="166" text-anchor="middle" font-size="11">«ValueObject»</text><text x="110" y="182" text-anchor="middle" font-weight="600" font-size="13">InhaberID</text><line x1="20" y1="192" x2="200" y2="192" stroke="currentColor"/><text x="29" y="209">value: String</text>
+<rect x="340" y="20" width="290" height="164" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="485" y="36" text-anchor="middle" font-size="11">«AggregateRoot»</text><text x="485" y="52" text-anchor="middle" font-weight="600" font-size="13">Girokonto</text><line x1="340" y1="62" x2="630" y2="62" stroke="currentColor"/><text x="349" y="79">iban: IBAN «Identity»</text><text x="349" y="96">inhaberId: InhaberID</text><text x="349" y="113">kontostand: Kontostand</text><text x="349" y="130">kontoauszuege: List&lt;Kontoauszug&gt;</text><line x1="340" y1="140" x2="630" y2="140" stroke="currentColor"/><text x="349" y="157">addKontoauszug(Kontoauszug)</text><text x="349" y="174">removeKontoauszug(Kontoauszug)</text>
+<rect x="800" y="20" width="240" height="137" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="920" y="36" text-anchor="middle" font-size="11">«Entity»</text><text x="920" y="52" text-anchor="middle" font-weight="600" font-size="13">Kontoauszug</text><line x1="800" y1="62" x2="1040" y2="62" stroke="currentColor"/><text x="809" y="79">id: Long «Identity»</text><text x="809" y="96">girokontoIban: IBAN</text><text x="809" y="113">datum: LocalDate</text><text x="809" y="130">betrag: Betrag</text><text x="809" y="147">verwendungszweck: String</text>
+<rect x="385" y="300" width="200" height="69" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="485" y="316" text-anchor="middle" font-size="11">«ValueObject, record»</text><text x="485" y="332" text-anchor="middle" font-weight="600" font-size="13">Kontostand</text><line x1="385" y1="342" x2="585" y2="342" stroke="currentColor"/><text x="394" y="359">betrag: Betrag</text>
+<rect x="820" y="275" width="200" height="113" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="920" y="291" text-anchor="middle" font-size="11">«ValueObject, record»</text><text x="920" y="307" text-anchor="middle" font-weight="600" font-size="13">Betrag</text><line x1="820" y1="317" x2="1020" y2="317" stroke="currentColor"/><text x="829" y="334">wert: double</text><line x1="820" y1="344" x2="1020" y2="344" stroke="currentColor"/><text x="829" y="361">isPositiv(): boolean</text><text x="829" y="378">isNegativ(): boolean</text>
+<polyline points="340,56 200,56" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#uDep)"/><text x="270" y="49" text-anchor="middle" font-size="11">iban</text>
+<polyline points="340,184 200,184" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#uDep)"/><text x="270" y="177" text-anchor="middle" font-size="11">inhaberId</text>
+<polyline points="630,90 800,90" fill="none" stroke="currentColor" stroke-width="1.4" marker-start="url(#uCom)" marker-end="url(#uDep)"/><text x="715" y="83" text-anchor="middle" font-size="11">1  →  0..*</text>
+<polyline points="485,184 485,300" fill="none" stroke="currentColor" stroke-width="1.4" marker-start="url(#uCom)" marker-end="url(#uDep)"/><text x="493" y="246" text-anchor="start" font-size="11">1  →  1</text>
+<polyline points="920,157 920,275" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#uDep)"/><text x="928" y="220" text-anchor="start" font-size="11">betrag</text>
+<polyline points="585,335 820,335" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#uDep)"/><text x="702.5" y="328" text-anchor="middle" font-size="11">betrag</text>
+
+</svg>
+</div><figcaption><code>Girokonto</code> ist das Aggregat. Kontoauszüge ändern sich über <code>addKontoauszug</code> und <code>removeKontoauszug</code>, die dabei auch den Kontostand neu berechnen.</figcaption></figure>
+<h3>Klassendiagramm: Anwendungsschicht im girokonto-service</h3>
+<figure><div class="diag">
+<svg viewBox="0 0 1080 500" role="img" aria-label="Klassendiagramm Anwendungsschicht girokonto-service: Controller und Kafka-Listener rufen GirokontoService, dieser nutzt Repository und Factory" font-family="Inter,sans-serif" font-size="12">
+<rect x="10" y="20" width="325" height="198" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="172.5" y="36" text-anchor="middle" font-size="11">«RestController»</text><text x="172.5" y="52" text-anchor="middle" font-weight="600" font-size="13">GirokontoController</text><line x1="10" y1="62" x2="335" y2="62" stroke="currentColor"/><text x="19" y="79">kundenServiceUrl: String</text><line x1="10" y1="89" x2="335" y2="89" stroke="currentColor"/><text x="19" y="106">alleGirokonten()</text><text x="19" y="123">kontoByIban(IBAN)</text><text x="19" y="140">kontoByIbanithKontoauszuege(String)</text><text x="19" y="157">neuesKonto(Girokonto)</text><text x="19" y="174">requestPayment(String, PaymentRequestDTO)</text><text x="19" y="191">requestSepaPayment(String, PaymentRequestDTO)</text><text x="19" y="208">deleteKonto(IBAN)</text>
+<rect x="10" y="250" width="325" height="69" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="172.5" y="266" text-anchor="middle" font-size="11">«Service, KafkaListener»</text><text x="172.5" y="282" text-anchor="middle" font-weight="600" font-size="13">PaymentEventListener</text><line x1="10" y1="292" x2="335" y2="292" stroke="currentColor"/><text x="19" y="309">handlePaymentCompleted(PaymentCompletedEvent)</text>
+<rect x="10" y="380" width="325" height="69" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="172.5" y="396" text-anchor="middle" font-size="11">«Service, KafkaListener»</text><text x="172.5" y="412" text-anchor="middle" font-weight="600" font-size="13">GirokontoKafkaListener</text><line x1="10" y1="422" x2="335" y2="422" stroke="currentColor"/><text x="19" y="439">handleInhaberDeleted(InhaberDeletedEvent)</text>
+<rect x="400" y="110" width="310" height="188" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="555" y="126" text-anchor="middle" font-size="11">«Service»</text><text x="555" y="142" text-anchor="middle" font-weight="600" font-size="13">GirokontoService</text><line x1="400" y1="152" x2="710" y2="152" stroke="currentColor"/><text x="409" y="169">createGirokonto(String, InhaberID)</text><text x="409" y="186">findAllGirokontos()</text><text x="409" y="203">findByIban(String)</text><text x="409" y="220">findByIbanWithKontoauszuege(String)</text><text x="409" y="237">save(Girokonto)</text><text x="409" y="254">deleteByIban(String)</text><text x="409" y="271">deleteByInhaberId(String)</text><text x="409" y="288">addKontoauszugNachZahlung(Payment…Event)</text>
+<rect x="800" y="30" width="270" height="120" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="935" y="46" text-anchor="middle" font-size="11">«interface, CrudRepository»</text><text x="935" y="62" text-anchor="middle" font-weight="600" font-size="13">GirokontoRepository</text><line x1="800" y1="72" x2="1070" y2="72" stroke="currentColor"/><text x="809" y="89">findByIban(IBAN)</text><text x="809" y="106">findByIbanWithKontoauszuege(String)</text><text x="809" y="123">deleteByIban(IBAN)</text><text x="809" y="140">deleteAllByInhaberId(InhaberID)</text>
+<rect x="800" y="210" width="270" height="69" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="935" y="226" text-anchor="middle" font-size="11">«Service»</text><text x="935" y="242" text-anchor="middle" font-weight="600" font-size="13">GirokontoFactory</text><line x1="800" y1="252" x2="1070" y2="252" stroke="currentColor"/><text x="809" y="269">create(String, InhaberID)</text>
+<rect x="835" y="360" width="200" height="42" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="935" y="376" text-anchor="middle" font-size="11">«AggregateRoot»</text><text x="935" y="392" text-anchor="middle" font-weight="600" font-size="13">Girokonto</text>
+<polyline points="335,150 400,150" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#uDep)"/>
+<polyline points="335,270 400,270" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#uDep)"/>
+<polyline points="335,414.5 367.5,414.5 367.5,286.7 400,286.7" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#uDep)"/>
+<polyline points="710,125 800,125" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#uDep)"/>
+<polyline points="710,245 800,245" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#uDep)"/>
+<polyline points="935,279 935,360" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#uDep)"/><text x="943" y="323.5" text-anchor="start" font-size="11">erzeugt</text>
+
+</svg>
+</div><figcaption>REST-Aufrufe und Kafka-Events laufen im <code>GirokontoService</code> zusammen. <code>Payment…Event</code> steht für <code>PaymentCompletedEvent</code>.</figcaption></figure>
+<h3>Klassendiagramm: Strategy und Observer im girokonto-service</h3>
+<figure><div class="diag">
+<svg viewBox="0 0 1080 330" role="img" aria-label="Klassendiagramm Strategy und Observer: zwei Zahlungsstrategien und zwei Benachrichtigungs-Observer implementieren je ein Interface" font-family="Inter,sans-serif" font-size="12">
+<rect x="120" y="20" width="310" height="69" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="275" y="36" text-anchor="middle" font-size="11">«interface»</text><text x="275" y="52" text-anchor="middle" font-weight="600" font-size="13">PaymentStrategy</text><line x1="120" y1="62" x2="430" y2="62" stroke="currentColor"/><text x="129" y="79">executePayment(Girokonto, Betrag, String)</text>
+<rect x="10" y="180" width="250" height="89" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="135" y="198" text-anchor="middle" font-weight="600" font-size="13">KartenPaymentStrategy</text><line x1="10" y1="208" x2="260" y2="208" stroke="currentColor"/><text x="19" y="225">kartennummer: String</text><text x="19" y="242">haendler: String</text><text x="19" y="259">kafkaTemplate: KafkaTemplate</text>
+<rect x="290" y="180" width="250" height="89" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="415" y="198" text-anchor="middle" font-weight="600" font-size="13">SepaPaymentStrategy</text><line x1="290" y1="208" x2="540" y2="208" stroke="currentColor"/><text x="299" y="225">empfaengerIban: String</text><text x="299" y="242">empfaengerName: String</text><text x="299" y="259">kafkaTemplate: KafkaTemplate</text>
+<rect x="690" y="20" width="250" height="69" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="815" y="36" text-anchor="middle" font-size="11">«interface»</text><text x="815" y="52" text-anchor="middle" font-weight="600" font-size="13">KontoObserver</text><line x1="690" y1="62" x2="940" y2="62" stroke="currentColor"/><text x="699" y="79">update(Girokonto, Kontoauszug)</text>
+<rect x="570" y="180" width="240" height="55" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="690" y="198" text-anchor="middle" font-weight="600" font-size="13">EmailBenachrichtigungObserver</text><line x1="570" y1="208" x2="810" y2="208" stroke="currentColor"/><text x="579" y="225">update(Girokonto, Kontoauszug)</text>
+<rect x="830" y="180" width="240" height="55" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="950" y="198" text-anchor="middle" font-weight="600" font-size="13">PushBenachrichtigungObserver</text><line x1="830" y1="208" x2="1070" y2="208" stroke="currentColor"/><text x="839" y="225">update(Girokonto, Kontoauszug)</text>
+<polyline points="135,180 135,134.5 275,134.5 275,89" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#uInh)"/>
+<polyline points="415,180 415,134.5 275,134.5 275,89" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#uInh)"/>
+<polyline points="690,180 690,134.5 815,134.5 815,89" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#uInh)"/>
+<polyline points="950,180 950,134.5 815,134.5 815,89" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#uInh)"/>
+
+</svg>
+</div><figcaption>Der <code>GirokontoController</code> erzeugt je nach Endpoint die Karten- oder die SEPA-Strategie. Die Observer werden derzeit nicht aufgerufen.</figcaption></figure>
+<h3>Klassendiagramm: kunden-service</h3>
+<figure><div class="diag">
+<svg viewBox="0 0 1080 360" role="img" aria-label="Klassendiagramm kunden-service: InhaberController nutzt InhaberService, dieser nutzt Repository und Factory und sendet InhaberDeletedEvent" font-family="Inter,sans-serif" font-size="12">
+<rect x="10" y="20" width="270" height="120" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="145" y="36" text-anchor="middle" font-size="11">«RestController»</text><text x="145" y="52" text-anchor="middle" font-weight="600" font-size="13">InhaberController</text><line x1="10" y1="62" x2="280" y2="62" stroke="currentColor"/><text x="19" y="79">allInhaber()</text><text x="19" y="96">inhaberByInhaberId(String)</text><text x="19" y="113">neuerInhaber(Inhaber)</text><text x="19" y="130">deleteInhaber(String)</text>
+<rect x="350" y="20" width="250" height="164" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="475" y="36" text-anchor="middle" font-size="11">«Service»</text><text x="475" y="52" text-anchor="middle" font-weight="600" font-size="13">InhaberService</text><line x1="350" y1="62" x2="600" y2="62" stroke="currentColor"/><text x="359" y="79">kafkaTemplate: KafkaTemplate</text><line x1="350" y1="89" x2="600" y2="89" stroke="currentColor"/><text x="359" y="106">createInhaber(String, String)</text><text x="359" y="123">findAllInhaber()</text><text x="359" y="140">findByInhaberId(String)</text><text x="359" y="157">save(Inhaber)</text><text x="359" y="174">deleteByInhaberId(String)</text>
+<rect x="375" y="280" width="200" height="42" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="475" y="296" text-anchor="middle" font-size="11">«Event»</text><text x="475" y="312" text-anchor="middle" font-weight="600" font-size="13">InhaberDeletedEvent</text>
+<rect x="670" y="20" width="190" height="42" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="765" y="36" text-anchor="middle" font-size="11">«interface, CrudRepository»</text><text x="765" y="52" text-anchor="middle" font-weight="600" font-size="13">InhaberRepository</text>
+<rect x="670" y="130" width="190" height="69" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="765" y="146" text-anchor="middle" font-size="11">«Service»</text><text x="765" y="162" text-anchor="middle" font-weight="600" font-size="13">InhaberFactory</text><line x1="670" y1="172" x2="860" y2="172" stroke="currentColor"/><text x="679" y="189">create(String, String)</text>
+<rect x="670" y="262" width="190" height="86" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="765" y="278" text-anchor="middle" font-size="11">«AggregateRoot»</text><text x="765" y="294" text-anchor="middle" font-weight="600" font-size="13">Inhaber</text><line x1="670" y1="304" x2="860" y2="304" stroke="currentColor"/><text x="679" y="321">inhaberId «Identity»</text><text x="679" y="338">name: String</text>
+<rect x="930" y="270" width="140" height="69" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="1000" y="286" text-anchor="middle" font-size="11">«ValueObject»</text><text x="1000" y="302" text-anchor="middle" font-weight="600" font-size="13">InhaberID</text><line x1="930" y1="312" x2="1070" y2="312" stroke="currentColor"/><text x="939" y="329">value: String</text>
+<polyline points="280,75 350,75" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#uDep)"/>
+<polyline points="600,42 670,42" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#uDep)"/>
+<polyline points="600,160 670,160" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#uDep)"/>
+<polyline points="475,184 475,280" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#uDep)"/><text x="483" y="236" text-anchor="start" font-size="11">sendet an Kafka</text>
+<polyline points="765,199 765,262" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#uDep)"/><text x="773" y="234.5" text-anchor="start" font-size="11">erzeugt</text>
+<polyline points="860,305 930,305" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#uDep)"/>
+
+</svg>
+</div><figcaption>Nach dem Löschen eines Inhabers sendet der <code>InhaberService</code> das Event an Kafka und wartet auf die Bestätigung.</figcaption></figure>
+<h3>Klassendiagramm: zahlungs-service</h3>
+<figure><div class="diag">
+<svg viewBox="0 0 1080 480" role="img" aria-label="Klassendiagramm zahlungs-service: Zahlung ist abstrakt, Kartenzahlung und SEPAUeberweisung erben davon" font-family="Inter,sans-serif" font-size="12">
+<rect x="10" y="20" width="290" height="137" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="155" y="36" text-anchor="middle" font-size="11">«RestController»</text><text x="155" y="52" text-anchor="middle" font-weight="600" font-size="13">ZahlungsController</text><line x1="10" y1="62" x2="300" y2="62" stroke="currentColor"/><text x="19" y="79">alleZahlungen()</text><text x="19" y="96">neueZahlung(Zahlung)</text><text x="19" y="113">neueSepaUeberweisung(SEPAUeberweisung)</text><text x="19" y="130">neueKartenZahlung(Kartenzahlung)</text><text x="19" y="147">getZahlung(String)</text>
+<rect x="10" y="200" width="290" height="69" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="155" y="216" text-anchor="middle" font-size="11">«Service, KafkaListener»</text><text x="155" y="232" text-anchor="middle" font-weight="600" font-size="13">PaymentRequestedListener</text><line x1="10" y1="242" x2="300" y2="242" stroke="currentColor"/><text x="19" y="259">handlePaymentRequested(Payment…Event)</text>
+<rect x="370" y="20" width="270" height="164" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="505" y="36" text-anchor="middle" font-size="11">«Service»</text><text x="505" y="52" text-anchor="middle" font-weight="600" font-size="13">ZahlungsService</text><line x1="370" y1="62" x2="640" y2="62" stroke="currentColor"/><text x="379" y="79">kafkaTemplate: KafkaTemplate</text><line x1="370" y1="89" x2="640" y2="89" stroke="currentColor"/><text x="379" y="106">findAllZahlungen(), findById(String)</text><text x="379" y="123">save(Zahlung)</text><text x="379" y="140">saveZahlung(Zahlung)</text><text x="379" y="157">createKartenzahlung(Payment…Event)</text><text x="379" y="174">createSepaZahlung(Payment…Event)</text>
+<rect x="395" y="330" width="220" height="42" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="505" y="346" text-anchor="middle" font-size="11">«Event»</text><text x="505" y="362" text-anchor="middle" font-weight="600" font-size="13">PaymentCompletedEvent</text>
+<rect x="765" y="20" width="250" height="42" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="890" y="36" text-anchor="middle" font-size="11">«interface, CrudRepository»</text><text x="890" y="52" text-anchor="middle" font-weight="600" font-size="13">ZahlungsRepository</text>
+<rect x="765" y="130" width="250" height="120" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="890" y="146" text-anchor="middle" font-size="11">«abstract, Entity»</text><text x="890" y="162" text-anchor="middle" font-weight="600" font-size="13">Zahlung</text><line x1="765" y1="172" x2="1015" y2="172" stroke="currentColor"/><text x="774" y="189">id: String (UUID)</text><text x="774" y="206">betrag: Betrag</text><text x="774" y="223">datum: LocalDate</text><text x="774" y="240">verwendungszweck: String</text>
+<rect x="655" y="330" width="200" height="103" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="755" y="346" text-anchor="middle" font-size="11">«Entity, „KARTE“»</text><text x="755" y="362" text-anchor="middle" font-weight="600" font-size="13">Kartenzahlung</text><line x1="655" y1="372" x2="855" y2="372" stroke="currentColor"/><text x="664" y="389">girokontoIban: String</text><text x="664" y="406">kartennummer: String</text><text x="664" y="423">haendler: String</text>
+<rect x="875" y="330" width="200" height="103" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="975" y="346" text-anchor="middle" font-size="11">«Entity, „SEPA“»</text><text x="975" y="362" text-anchor="middle" font-weight="600" font-size="13">SEPAUeberweisung</text><line x1="875" y1="372" x2="1075" y2="372" stroke="currentColor"/><text x="884" y="389">auftraggeberIban: String</text><text x="884" y="406">empfaengerIban: String</text><text x="884" y="423">empfaengerName: String</text>
+<polyline points="300,75 370,75" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#uDep)"/>
+<polyline points="300,234.5 335,234.5 335,167.6 370,167.6" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#uDep)"/>
+<polyline points="640,42 765,42" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#uDep)"/>
+<polyline points="890,62 890,130" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#uDep)"/><text x="898" y="100" text-anchor="start" font-size="11">verwaltet</text>
+<polyline points="755,330 755,290 890,290 890,250" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#uInh)"/>
+<polyline points="975,330 975,290 890,290 890,250" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#uInh)"/>
+<polyline points="505,184 505,330" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#uDep)"/><text x="513" y="261" text-anchor="start" font-size="11">sendet an Kafka</text>
+
+</svg>
+</div><figcaption>Beide Zahlungsarten liegen in einer Tabelle. Die Spalte <code>zahlungsart</code> unterscheidet sie (Single Table Inheritance). <code>Payment…Event</code> steht für <code>PaymentRequestedEvent</code>.</figcaption></figure>
+
+<h3>Sequenzdiagramm: Zahlung vom Login bis zur Buchung</h3>
+<figure><div class="diag">
+<svg viewBox="0 0 1100 788" role="img" aria-label="Sequenzdiagramm Zahlung: Login bei Keycloak, Zahlungsauftrag, zwei Kafka-Events, Buchung als Kontoauszug" font-family="Inter,sans-serif" font-size="12">
+<line x1="78.57142857142857" x2="78.57142857142857" y1="46" y2="782" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="3 4"/><rect x="7.857142857142861" y="10" width="141.42857142857142" height="36" rx="6" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="78.57142857142857" y="33" text-anchor="middle" font-weight="600" font-size="13">Browser</text>
+<line x1="235.71428571428572" x2="235.71428571428572" y1="46" y2="782" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="3 4"/><rect x="165" y="10" width="141.42857142857142" height="36" rx="6" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="235.71428571428572" y="33" text-anchor="middle" font-weight="600" font-size="13">Keycloak</text>
+<line x1="392.85714285714283" x2="392.85714285714283" y1="46" y2="782" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="3 4"/><rect x="322.1428571428571" y="10" width="141.42857142857142" height="36" rx="6" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="392.85714285714283" y="33" text-anchor="middle" font-weight="600" font-size="13">Girokonto-DB</text>
+<line x1="550" x2="550" y1="46" y2="782" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="3 4"/><rect x="479.2857142857143" y="10" width="141.42857142857142" height="36" rx="6" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="550" y="33" text-anchor="middle" font-weight="600" font-size="13">girokonto-service</text>
+<line x1="707.1428571428571" x2="707.1428571428571" y1="46" y2="782" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="3 4"/><rect x="636.4285714285714" y="10" width="141.42857142857142" height="36" rx="6" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="707.1428571428571" y="33" text-anchor="middle" font-weight="600" font-size="13">Kafka</text>
+<line x1="864.2857142857142" x2="864.2857142857142" y1="46" y2="782" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="3 4"/><rect x="793.5714285714286" y="10" width="141.42857142857142" height="36" rx="6" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="864.2857142857142" y="33" text-anchor="middle" font-weight="600" font-size="13">zahlungs-service</text>
+<line x1="1021.4285714285714" x2="1021.4285714285714" y1="46" y2="782" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="3 4"/><rect x="950.7142857142858" y="10" width="141.42857142857142" height="36" rx="6" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="1021.4285714285714" y="33" text-anchor="middle" font-weight="600" font-size="13">Zahlungs-DB</text>
+<rect x="795.1428571428571" y="356" width="295.4285714285715" height="158" fill="none" stroke="currentColor" stroke-opacity=".55"/><text x="803.1428571428571" y="372" font-size="11"><tspan font-weight="600">alt</tspan> [kartennummer und haendler gesetzt]</text><line x1="795.1428571428571" x2="1090.5714285714287" y1="438" y2="438" stroke="currentColor" stroke-opacity=".55" stroke-dasharray="5 4"/><text x="803.1428571428571" y="454" font-size="11">[empfaengerIban und empfaengerName gesetzt]</text>
+<text x="157.14285714285714" y="80" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">1. Login</text><line x1="78.57142857142857" y1="86" x2="235.71428571428572" y2="86" stroke="currentColor" stroke-width="1.5" marker-end="url(#uCall)"/>
+<text x="157.14285714285714" y="114" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">2. JWT</text><line x1="235.71428571428572" y1="120" x2="78.57142857142857" y2="120" stroke="currentColor" stroke-dasharray="6 4" marker-end="url(#uDep)"/>
+<text x="314.2857142857143" y="148" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">3. POST /api/girokonten/{iban}/kartenpayment + JWT</text><line x1="78.57142857142857" y1="154" x2="550" y2="154" stroke="currentColor" stroke-width="1.5" marker-end="url(#uCall)"/>
+<text x="471.42857142857144" y="182" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">4. Konto per IBAN</text><line x1="550" y1="188" x2="392.85714285714283" y2="188" stroke="currentColor" stroke-width="1.5" marker-end="url(#uCall)"/>
+<text x="586" y="224">5. KartenPaymentStrategy.executePayment()</text><polyline points="550,212 578,212 578,230 552,230" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#uCall)"/>
+<text x="628.5714285714286" y="256" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">6. payment-requested</text><line x1="550" y1="262" x2="707.1428571428571" y2="262" stroke="#ff7a1a" stroke-width="2" marker-end="url(#uEvt)"/>
+<text x="314.2857142857143" y="290" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">7. 200 OK, noch nicht gebucht</text><line x1="550" y1="296" x2="78.57142857142857" y2="296" stroke="currentColor" stroke-dasharray="6 4" marker-end="url(#uDep)"/>
+<text x="785.7142857142857" y="324" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">8. PaymentReq…Event</text><line x1="707.1428571428571" y1="330" x2="864.2857142857142" y2="330" stroke="#ff7a1a" stroke-width="2" marker-end="url(#uEvt)"/>
+<text x="900.2857142857142" y="414">9. createKartenzahlung()</text><polyline points="864.2857142857142,402 892.2857142857142,402 892.2857142857142,420 866.2857142857142,420" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#uCall)"/>
+<text x="900.2857142857142" y="490">10. createSepaZahlung()</text><polyline points="864.2857142857142,478 892.2857142857142,478 892.2857142857142,496 866.2857142857142,496" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#uCall)"/>
+<text x="942.8571428571429" y="544" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">11. Zahlung speichern</text><line x1="864.2857142857142" y1="550" x2="1021.4285714285714" y2="550" stroke="currentColor" stroke-width="1.5" marker-end="url(#uCall)"/>
+<text x="785.7142857142857" y="578" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">12. payment-completed</text><line x1="864.2857142857142" y1="584" x2="707.1428571428571" y2="584" stroke="#ff7a1a" stroke-width="2" marker-end="url(#uEvt)"/>
+<text x="628.5714285714286" y="612" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">13. PaymentCompl…Event</text><line x1="707.1428571428571" y1="618" x2="550" y2="618" stroke="#ff7a1a" stroke-width="2" marker-end="url(#uEvt)"/>
+<text x="586" y="654">14. addKontoauszugNachZahlung()</text><polyline points="550,642 578,642 578,660 552,660" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#uCall)"/>
+<text x="471.42857142857144" y="686" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">15. Konto + Auszug</text><line x1="550" y1="692" x2="392.85714285714283" y2="692" stroke="currentColor" stroke-width="1.5" marker-end="url(#uCall)"/>
+<text x="314.2857142857143" y="720" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">16. GET /api/girokonten/kontoauszuege/{iban} + JWT</text><line x1="78.57142857142857" y1="726" x2="550" y2="726" stroke="currentColor" stroke-width="1.5" marker-end="url(#uCall)"/>
+<text x="314.2857142857143" y="754" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">17. Girokonto mit neuem Kontoauszug</text><line x1="550" y1="760" x2="78.57142857142857" y2="760" stroke="currentColor" stroke-dasharray="6 4" marker-end="url(#uDep)"/>
+
+</svg>
+</div><figcaption>Gezeigt ist die Kartenzahlung. Eine SEPA-Überweisung läuft über <code>/sepapayment</code> und <code>SepaPaymentStrategy</code> genauso, antwortet aber mit 202. Der Browser bekommt seine Antwort, bevor die Zahlung gebucht ist. Der Kontoauszug erscheint erst nach dem zweiten Event.</figcaption></figure>
+<h3>Sequenzdiagramm: Girokonto anlegen</h3>
+<figure><div class="diag">
+<svg viewBox="0 0 1060 458" role="img" aria-label="Sequenzdiagramm Konto anlegen: girokonto-service prüft den Inhaber im kunden-service mit weitergereichtem JWT" font-family="Inter,sans-serif" font-size="12">
+<line x1="106" x2="106" y1="46" y2="452" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="3 4"/><rect x="10.599999999999994" y="10" width="190.8" height="36" rx="6" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="106" y="33" text-anchor="middle" font-weight="600" font-size="13">Browser</text>
+<line x1="318" x2="318" y1="46" y2="452" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="3 4"/><rect x="222.6" y="10" width="190.8" height="36" rx="6" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="318" y="33" text-anchor="middle" font-weight="600" font-size="13">Girokonto-DB</text>
+<line x1="530" x2="530" y1="46" y2="452" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="3 4"/><rect x="434.6" y="10" width="190.8" height="36" rx="6" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="530" y="33" text-anchor="middle" font-weight="600" font-size="13">girokonto-service</text>
+<line x1="742" x2="742" y1="46" y2="452" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="3 4"/><rect x="646.6" y="10" width="190.8" height="36" rx="6" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="742" y="33" text-anchor="middle" font-weight="600" font-size="13">kunden-service</text>
+<line x1="954" x2="954" y1="46" y2="452" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="3 4"/><rect x="858.6" y="10" width="190.8" height="36" rx="6" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="954" y="33" text-anchor="middle" font-weight="600" font-size="13">Kunden-DB</text>
+<rect x="12.719999999999999" y="180" width="822.56" height="248" fill="none" stroke="currentColor" stroke-opacity=".55"/><text x="20.72" y="196" font-size="11"><tspan font-weight="600">alt</tspan> [Inhaber gefunden]</text><line x1="12.719999999999999" x2="835.28" y1="324" y2="324" stroke="currentColor" stroke-opacity=".55" stroke-dasharray="5 4"/><text x="20.72" y="340" font-size="11">[Inhaber fehlt]</text>
+<text x="318" y="80" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">1. POST /api/girokonten + JWT</text><line x1="106" y1="86" x2="530" y2="86" stroke="currentColor" stroke-width="1.5" marker-end="url(#uCall)"/>
+<text x="636" y="114" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">2. GET /api/inhaber/{id} + JWT</text><line x1="530" y1="120" x2="742" y2="120" stroke="currentColor" stroke-width="1.5" marker-end="url(#uCall)"/>
+<text x="848" y="148" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">3. Inhaber suchen</text><line x1="742" y1="154" x2="954" y2="154" stroke="currentColor" stroke-width="1.5" marker-end="url(#uCall)"/>
+<text x="636" y="230" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">4. 200 Inhaber</text><line x1="742" y1="236" x2="530" y2="236" stroke="currentColor" stroke-dasharray="6 4" marker-end="url(#uDep)"/>
+<text x="424" y="264" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">5. Girokonto speichern</text><line x1="530" y1="270" x2="318" y2="270" stroke="currentColor" stroke-width="1.5" marker-end="url(#uCall)"/>
+<text x="318" y="298" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">6. 201 Created</text><line x1="530" y1="304" x2="106" y2="304" stroke="currentColor" stroke-dasharray="6 4" marker-end="url(#uDep)"/>
+<text x="636" y="368" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">7. 404</text><line x1="742" y1="374" x2="530" y2="374" stroke="currentColor" stroke-dasharray="6 4" marker-end="url(#uDep)"/>
+<text x="318" y="402" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">8. 404 Inhaber wurde nicht gefunden</text><line x1="530" y1="408" x2="106" y2="408" stroke="currentColor" stroke-dasharray="6 4" marker-end="url(#uDep)"/>
+
+</svg>
+</div><figcaption>Der <code>girokonto-service</code> reicht das JWT des Benutzers an den <code>kunden-service</code> weiter. Ohne vorhandenen Inhaber entsteht kein Konto.</figcaption></figure>
+<h3>Sequenzdiagramm: Inhaber löschen</h3>
+<figure><div class="diag">
+<svg viewBox="0 0 1060 318" role="img" aria-label="Sequenzdiagramm Inhaber löschen: kunden-service sendet inhaber-deleted, girokonto-service löscht alle Konten" font-family="Inter,sans-serif" font-size="12">
+<line x1="88.33333333333333" x2="88.33333333333333" y1="46" y2="312" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="3 4"/><rect x="8.833333333333329" y="10" width="159" height="36" rx="6" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="88.33333333333333" y="33" text-anchor="middle" font-weight="600" font-size="13">Browser</text>
+<line x1="265" x2="265" y1="46" y2="312" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="3 4"/><rect x="185.5" y="10" width="159" height="36" rx="6" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="265" y="33" text-anchor="middle" font-weight="600" font-size="13">Kunden-DB</text>
+<line x1="441.66666666666663" x2="441.66666666666663" y1="46" y2="312" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="3 4"/><rect x="362.16666666666663" y="10" width="159" height="36" rx="6" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="441.66666666666663" y="33" text-anchor="middle" font-weight="600" font-size="13">kunden-service</text>
+<line x1="618.3333333333334" x2="618.3333333333334" y1="46" y2="312" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="3 4"/><rect x="538.8333333333334" y="10" width="159" height="36" rx="6" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="618.3333333333334" y="33" text-anchor="middle" font-weight="600" font-size="13">Kafka</text>
+<line x1="795" x2="795" y1="46" y2="312" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="3 4"/><rect x="715.5" y="10" width="159" height="36" rx="6" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="795" y="33" text-anchor="middle" font-weight="600" font-size="13">girokonto-service</text>
+<line x1="971.6666666666666" x2="971.6666666666666" y1="46" y2="312" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="3 4"/><rect x="892.1666666666666" y="10" width="159" height="36" rx="6" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="971.6666666666666" y="33" text-anchor="middle" font-weight="600" font-size="13">Girokonto-DB</text>
+<text x="265" y="80" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">1. DELETE /api/inhaber/{id} + JWT</text><line x1="88.33333333333333" y1="86" x2="441.66666666666663" y2="86" stroke="currentColor" stroke-width="1.5" marker-end="url(#uCall)"/>
+<text x="353.3333333333333" y="114" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">2. Inhaber löschen</text><line x1="441.66666666666663" y1="120" x2="265" y2="120" stroke="currentColor" stroke-width="1.5" marker-end="url(#uCall)"/>
+<text x="530" y="148" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">3. inhaber-deleted</text><line x1="441.66666666666663" y1="154" x2="618.3333333333334" y2="154" stroke="#ff7a1a" stroke-width="2" marker-end="url(#uEvt)"/>
+<text x="530" y="182" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">4. Bestätigung</text><line x1="618.3333333333334" y1="188" x2="441.66666666666663" y2="188" stroke="currentColor" stroke-dasharray="6 4" marker-end="url(#uDep)"/>
+<text x="265" y="216" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">5. 200 OK</text><line x1="441.66666666666663" y1="222" x2="88.33333333333333" y2="222" stroke="currentColor" stroke-dasharray="6 4" marker-end="url(#uDep)"/>
+<text x="706.6666666666667" y="250" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">6. InhaberDeletedEvent</text><line x1="618.3333333333334" y1="256" x2="795" y2="256" stroke="#ff7a1a" stroke-width="2" marker-end="url(#uEvt)"/>
+<text x="883.3333333333333" y="284" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">7. deleteAllByInhaberId</text><line x1="795" y1="290" x2="971.6666666666666" y2="290" stroke="currentColor" stroke-width="1.5" marker-end="url(#uCall)"/>
+
+</svg>
+</div><figcaption>Der <code>girokonto-service</code> löscht die Konten asynchron, unabhängig von der Antwort an den Browser. Für kurze Zeit kann es also Konten ohne Inhaber geben.</figcaption></figure>
+
+<h3>Textquellen und Abweichungen vom Code</h3>
+<p>Die Textfassungen liegen im Hauptverzeichnis des Repos: <a href="../Architekturdiagramm.txt">Architekturdiagramm.txt</a>, <a href="../Sequenzdiagramm.txt">Sequenzdiagramm.txt</a> und <a href="../event_digramm.txt">event_digramm.txt</a>. An diesen Stellen beschreiben sie mehr, als der Code heute tut:</p>
+<div class="tbl"><table class="stack">
+<thead><tr><th>Thema</th><th>Textdatei</th><th>Stand im Code</th></tr></thead>
+<tbody>
+<tr><td>Observer</td><td>bucht den Kontoauszug</td><td>Das erledigt <code>PaymentEventListener</code> mit <code>GirokontoService</code>. Die <code>KontoObserver</code>-Klassen werden nicht aufgerufen.</td></tr>
+<tr><td>Strategy</td><td>liegt im <code>GirokontoService</code></td><td><code>GirokontoController</code> erzeugt die Strategie selbst. <code>PaymentContext</code> ist ungenutzt.</td></tr>
+<tr><td>zahlungs-service</td><td>Factory, Strategy und Observer</td><td>Nicht vorhanden. <code>ZahlungsService</code> erzeugt die Zahlungen direkt.</td></tr>
+<tr><td>Kontoauszüge lesen</td><td><code>GET /api/girokonten/{iban}</code></td><td>Die Auszüge liefert gezielt <code>GET /api/girokonten/kontoauszuege/{iban}</code>.</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section id="technik" class="band">
+<div class="wrap">
+<h2>Eingesetzte Technologien</h2>
+<div class="tbl"><table class="stack">
+<thead><tr><th>Bereich</th><th>Technologie</th><th>Version</th><th>Wofür</th></tr></thead>
+<tbody>
+<tr><td>Sprache</td><td>Java</td><td>17 (Toolchain)</td><td>alle Module</td></tr>
+<tr><td>Framework</td><td>Spring Boot (Web, Data JPA, Thymeleaf, Actuator)</td><td>4.0.1</td><td>REST-APIs, Persistenz, Web-Seiten, Monitoring</td></tr>
+<tr><td>Build</td><td>Gradle Wrapper</td><td>9.3.1</td><td>Multi-Modul-Build, Configuration Cache aktiv</td></tr>
+<tr><td>Messaging</td><td>Apache Kafka (KRaft, ohne Zookeeper), Spring Kafka</td><td>Image <code>apache/kafka:latest</code></td><td>Domain-Events zwischen Services</td></tr>
+<tr><td>Datenbank</td><td>PostgreSQL</td><td>15</td><td>eine DB pro Service und für Keycloak und Admin</td></tr>
+<tr><td>Migration</td><td>Flyway</td><td>über Boot</td><td><code>db/migration/V1.0.0__Initial.sql</code> pro Service</td></tr>
+<tr><td>Security</td><td>Keycloak, Spring Security OAuth2 Resource Server</td><td>24.0.1</td><td>Login, JWT-Prüfung, Token-Weitergabe</td></tr>
+<tr><td>DDD</td><td>jMolecules DDD</td><td>1.7.0</td><td>Annotationen <code>@AggregateRoot</code>, <code>@ValueObject</code>, <code>@Identity</code></td></tr>
+<tr><td>API-Doku</td><td>springdoc-openapi (Swagger UI)</td><td>2.2.0</td><td>girokonto-service</td></tr>
+<tr><td>Monitoring</td><td>Spring Boot Admin</td><td>4.0.2</td><td>Server <code>admin-server</code>, Client im girokonto-service</td></tr>
+<tr><td>JSON</td><td>Jackson + JSR-310</td><td>über Boot</td><td>Events und Datumswerte</td></tr>
+<tr><td>Tests</td><td>JUnit 5, Mockito, Spring Boot Test</td><td>über Boot</td><td>bisher kaum genutzt</td></tr>
+<tr><td>Container</td><td>Docker, Docker Compose</td><td>Basis-Image <code>openjdk:17.0.2-jdk</code></td><td>lokaler Betrieb aller 11 Container</td></tr>
+<tr><td>CI</td><td>GitHub Actions</td><td>JDK 17 Temurin</td><td>Build und <code>docker compose up</code> bei Push und PR auf <code>main</code></td></tr>
+<tr><td>KI-Assistenz</td><td>Claude Code</td><td>–</td><td>Agents, Skills und Hooks unter <code>.claude/</code></td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section id="docker" class="band alt">
+<div class="wrap">
+<h2>Docker: Compose startet die ganze Umgebung</h2>
+<p>Jeder Service hat ein eigenes <code>Dockerfile</code>. Es kopiert das fertige Jar aus <code>build/libs/</code>. Deshalb muss <strong>vor</strong> <code>docker compose up --build</code> mit Gradle gebaut werden, sonst schlägt der Image-Build fehl.</p>
+<div class="tbl"><table class="stack">
+<thead><tr><th>Container</th><th>Image / Build</th><th>Host-Port</th><th>Wartet auf</th></tr></thead>
+<tbody>
+<tr><td>kafka</td><td>apache/kafka:latest</td><td>9092</td><td>–</td></tr>
+<tr><td>keycloak</td><td>quay.io/keycloak/keycloak:24.0.1 (<code>start-dev</code>)</td><td>8081</td><td>keycloak-db gesund</td></tr>
+<tr><td>girokonto-service</td><td>./girokonto-service</td><td>9000, 5005</td><td>girokonto-db, kafka, keycloak, kunden-service</td></tr>
+<tr><td>kunden-service</td><td>./kunden-service</td><td>9001</td><td>kunden-db, kafka, keycloak</td></tr>
+<tr><td>zahlungs-service</td><td>./zahlungs-service</td><td>9002</td><td>zahlung-db, kafka, keycloak</td></tr>
+<tr><td>admin-server</td><td>./admin-server</td><td>8085</td><td>admin-server-db</td></tr>
+<tr><td>5 × PostgreSQL</td><td>postgres:15</td><td>5432 bis 5436</td><td>Healthcheck <code>pg_isready</code></td></tr>
+</tbody></table></div>
+<p>Konfiguration kommt über Umgebungsvariablen in <code>compose.yml</code>, z. B. <code>SPRING_DATASOURCE_URL</code>, <code>KAFKA_BOOTSTRAP_SERVERS=kafka:9093</code> und <code>KUNDEN_SERVICE_URL</code>. Die Daten der Fach-DBs und von Keycloak liegen in benannten Volumes und überleben <code>docker compose down</code>.</p>
+<p class="note">Das Basis-Image <code>openjdk</code> wird nicht mehr gepflegt. Empfehlung: auf <code>eclipse-temurin:17-jre</code> umstellen. Die Zeile <code>KAFKA_ZOOKEEPER_CONNECT</code> in <code>compose.yml</code> ist im KRaft-Modus wirkungslos.</p>
+</div>
+</section>
+
+<section id="kubernetes" class="band">
+<div class="wrap">
+<h2>Kubernetes: noch nicht umgesetzt, der Weg ist aber kurz <span class="tag">Vorschlag</span></h2>
+<p>Im Repository gibt es derzeit <strong>keine</strong> Kubernetes-Manifeste und keinen Helm-Chart. Betrieben wird nur mit Docker Compose. Die Services sind aber schon gut vorbereitet: Die Konfiguration kommt über Umgebungsvariablen, und Actuator liefert Health-Endpunkte für Probes. So ließe sich <code>compose.yml</code> übertragen:</p>
+<div class="tbl"><table class="stack">
+<thead><tr><th>In Compose</th><th>In Kubernetes</th></tr></thead>
+<tbody>
+<tr><td>girokonto-, kunden-, zahlungs-service, admin-server</td><td>je ein <code>Deployment</code> und ein <code>Service</code> (ClusterIP). Die Images kommen in eine Registry, z. B. GitHub Container Registry.</td></tr>
+<tr><td><code>environment:</code></td><td><code>ConfigMap</code> für URLs und Ports, <code>Secret</code> für DB- und Keycloak-Passwörter</td></tr>
+<tr><td>postgres:15 mit Volume</td><td><code>StatefulSet</code> mit <code>PersistentVolumeClaim</code>, besser ein Operator (CloudNativePG) oder eine verwaltete DB</td></tr>
+<tr><td>kafka</td><td>Strimzi-Operator mit einer <code>Kafka</code>-Ressource</td></tr>
+<tr><td>keycloak</td><td>Keycloak-Operator oder offizieller Helm-Chart, Realm per Import</td></tr>
+<tr><td><code>depends_on</code></td><td>Readiness-Probes plus Neustarts. Spring Boot startet auch ohne Kafka (<code>missing-topics-fatal=false</code>).</td></tr>
+<tr><td>Host-Ports</td><td>ein <code>Ingress</code> mit TLS für girokonto, kunden und Keycloak</td></tr>
+</tbody></table></div>
+<p>Ausgangspunkt für einen Service (nicht im Repo enthalten):</p>
+<div class="codebox"><button class="copy" type="button">Kopieren</button><pre><code>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: girokonto-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: girokonto-service }
+  template:
+    metadata:
+      labels: { app: girokonto-service }
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/&lt;owner&gt;/girokonto-service:1.0.0
+          ports: [{ containerPort: 9000 }]
+          envFrom:
+            - configMapRef: { name: girokonto-config }
+            - secretRef:    { name: girokonto-secrets }
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: 9000 }
+            initialDelaySeconds: 20
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: 9000 }
+            initialDelaySeconds: 40
+          resources:
+            requests: { cpu: 250m, memory: 512Mi }
+            limits:   { memory: 768Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: girokonto-service
+spec:
+  selector: { app: girokonto-service }
+  ports: [{ port: 9000, targetPort: 9000 }]</code></pre></div>
+<p class="note">Vor dem Umstieg muss in <code>SecurityConfig</code> der fest eingetragene Issuer <code>http://localhost:8081/realms/myRealm</code> und die JWK-URI in Properties ausgelagert werden. Im Cluster stimmen beide Adressen sonst nicht.</p>
+</div>
+</section>
+
+<section id="starten" class="band alt">
+<div class="wrap">
+<h2>Zum Laufen bringen in sieben Schritten</h2>
+<ol class="steps">
+<li><i>1</i><div><b>Voraussetzungen installieren</b>JDK 17 (z. B. Eclipse Temurin, <code>JAVA_HOME</code> setzen), Docker Desktop und Git. Eine eigene Datenbank ist nicht nötig, PostgreSQL läuft im Container.</div></li>
+<li><i>2</i><div><b>Repository holen</b>
+<div class="codebox"><button class="copy" type="button">Kopieren</button><pre><code>git clone https://github.com/menfaa/Bank-Management.git
+cd Bank-Management</code></pre></div></div></li>
+<li><i>3</i><div><b>Jars bauen</b>Unter Windows <code>gradlew.bat</code> statt <code>./gradlew</code> verwenden.
+<div class="codebox"><button class="copy" type="button">Kopieren</button><pre><code>./gradlew clean build -x test</code></pre></div></div></li>
+<li><i>4</i><div><b>Umgebung starten</b>
+<div class="codebox"><button class="copy" type="button">Kopieren</button><pre><code>docker compose up --build -d
+docker compose ps</code></pre></div></div></li>
+<li class="hot"><i>5</i><div><b>Keycloak einmalig einrichten</b>Ein Realm-Import ist im Repo nicht enthalten. Unter <code>http://localhost:8081</code> mit dem Admin-Zugang aus <code>compose.yml</code> anmelden. Dann Realm <code>myRealm</code> anlegen, darin den Client <code>girokonto-service</code> (Client authentication aus, Direct access grants an) und einen Benutzer mit Passwort. Danach die Services neu starten: <code>docker compose restart girokonto-service kunden-service zahlungs-service</code>.</div></li>
+<li><i>6</i><div><b>Token holen</b>
+<div class="codebox"><button class="copy" type="button">Kopieren</button><pre><code>curl -s -X POST http://localhost:8081/realms/myRealm/protocol/openid-connect/token \
+  -d grant_type=password -d client_id=girokonto-service \
+  -d username=BENUTZER -d password=PASSWORT</code></pre></div>
+Den Wert <code>access_token</code> als <code>Authorization: Bearer …</code> senden. Er ist 5 Minuten gültig.</div></li>
+<li><i>7</i><div><b>Durchspielen</b>Mit <code>kunde.http</code> einen Inhaber anlegen, mit <code>girokonto.http</code> ein Konto anlegen und eine Kartenzahlung auslösen. Dann die Kontoauszüge abrufen. Die Logs zeigen den Ablauf: <code>docker compose logs -f girokonto-service zahlungs-service</code>.</div></li>
+</ol>
+<div class="grid" style="margin-top:24px">
+<div class="card"><h3>Adressen</h3><ul>
+<li>Swagger: <code>localhost:9000/swagger-ui.html</code></li>
+<li>Web-Oberfläche: <code>localhost:9000/</code></li>
+<li>Admin-Server: <code>localhost:8085</code></li>
+<li>Keycloak: <code>localhost:8081</code></li>
+</ul></div>
+<div class="card"><h3>Ein Service ohne Docker</h3><p>Infrastruktur per Compose laufen lassen, den Service stoppen und lokal starten:</p>
+<div class="codebox"><button class="copy" type="button">Kopieren</button><pre><code>docker compose stop girokonto-service
+SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/girokonto \
+KAFKA_BOOTSTRAP_SERVERS=localhost:9092 \
+./gradlew :girokonto-service:bootRun</code></pre></div></div>
+<div class="card"><h3>Stoppen</h3><p><code>docker compose down</code> behält die Daten. <code>docker compose down -v</code> löscht alle Datenbanken samt Keycloak-Realm.</p></div>
+</div>
+</div>
+</section>
+
+<section id="claude" class="band">
+<div class="wrap">
+<h2>Claude Code: Projektwissen, Spezialisten und automatische Prüfung</h2>
+<p>Unter <code>.claude/</code> und in <code>CLAUDE.md</code> liegt alles, damit Claude Code das Projekt sofort versteht und wiederkehrende Aufgaben im Stil des Projekts erledigt. Die Dateien liegen im Branch <code>claude-setup</code> und sind noch nicht committet. Gestartet wird mit <code>claude</code> im Projektordner.</p>
+<div class="grid">
+<div class="card"><h3>CLAUDE.md</h3><p>Wird bei jeder Sitzung geladen. Enthält Module und Ports, Topics, Gradle- und Docker-Befehle, Konventionen (Shared Kernel, Flyway, <code>@Operation</code>, Security) und die bekannten Baustellen.</p></div>
+<div class="card"><h3>Hook nach jeder Java-Änderung</h3><p><code>.claude/hooks/compile-module.sh</code> erkennt das Modul der geänderten Datei und startet <code>./gradlew :modul:compileJava</code>. Bei einem Fehler bekommt Claude die Meldung und korrigiert sie. Ohne JDK wird der Check übersprungen.</p></div>
+<div class="card"><h3>Berechtigungen</h3><p>In <code>.claude/settings.json</code> sind <code>./gradlew</code>, lesende Git-Befehle und <code>docker compose ps/logs</code> ohne Nachfrage erlaubt. Gesperrt sind Force-Push, <code>docker compose down -v</code> und <code>.env</code>-Dateien.</p></div>
+</div>
+<h3>Agents (<code>.claude/agents/</code>)</h3>
+<div class="tbl"><table class="stack">
+<thead><tr><th>Agent</th><th>Aufgabe</th><th>Rechte</th></tr></thead>
+<tbody>
+<tr><td><code>java-reviewer</code></td><td>Review von Änderungen: Spring, JPA-Transaktionen, Kafka, Statuscodes, fehlende Tests</td><td>nur lesen</td></tr>
+<tr><td><code>security-auditor</code></td><td>Offene Endpoints, JWT/Keycloak, Secrets, Kafka-Deserialisierung, CORS, Datenabfluss</td><td>nur lesen</td></tr>
+<tr><td><code>ddd-architect</code></td><td>Bounded Contexts, Aggregate-Grenzen, Event-Verträge, Kopplung</td><td>nur lesen</td></tr>
+<tr><td><code>test-engineer</code></td><td>Tests schreiben und mit Gradle ausführen, rote Tests analysieren</td><td>lesen, schreiben, Gradle</td></tr>
+</tbody></table></div>
+<h3>Skills (<code>.claude/skills/</code>)</h3>
+<div class="tbl"><table class="stack">
+<thead><tr><th>Skill</th><th>Greift bei</th><th>Ergebnis</th></tr></thead>
+<tbody>
+<tr><td><code>rest-endpoint</code></td><td>neuer oder geänderter Endpoint</td><td>Controller, Service, <code>@Operation</code>, Security geprüft, Test, <code>.http</code>-Beispiel</td></tr>
+<tr><td><code>kafka-event</code></td><td>neue asynchrone Kommunikation</td><td>Event in bank-common, Producer, idempotenter Listener, Typ-Alias, Diagramm</td></tr>
+<tr><td><code>domain-aggregat</code></td><td>neues Fachobjekt oder neue Spalte</td><td>jMolecules-Modell, Factory, Repository, Flyway-Migration, Unit-Test</td></tr>
+<tr><td><code>tests-schreiben</code></td><td>Tests aller Schichten</td><td>Muster für Domain, Service, Kafka, <code>@WebMvcTest</code> mit JWT</td></tr>
+<tr><td><code>lokal-starten</code></td><td>Starten und Laufzeitfehler</td><td>Compose, Token, Testablauf, typische Fehler</td></tr>
+</tbody></table></div>
+<h3>Beispiele für den Alltag</h3>
+<div class="codebox"><button class="copy" type="button">Kopieren</button><pre><code>Lege einen GET-Endpoint /api/girokonten/{iban}/kontostand an.
+Prüfe die Security mit dem security-auditor.
+Lass den test-engineer Tests für GirokontoService und ZahlungsService schreiben.
+Führe ein Event KontoGesperrtEvent ein, das der kunden-service verarbeitet.
+Der ddd-architect soll bewerten, wie Betrag auf BigDecimal umgestellt wird.</code></pre></div>
+</div>
+</section>
+
+<section id="baustellen" class="band alt">
+<div class="wrap">
+<h2>Bekannte Baustellen, nach Dringlichkeit</h2>
+<div class="tbl"><table class="stack">
+<thead><tr><th>Thema</th><th>Stelle</th><th>Empfehlung</th></tr></thead>
+<tbody>
+<tr><td>Alte JWTs in der Git-Historie</td><td>frühere Stände der <code>.http</code>-Dateien</td><td>Die Dateien holen das Token jetzt per Login-Anfrage. Die alten, abgelaufenen Tokens enthalten noch Benutzerdaten und bleiben in der Historie sichtbar.</td></tr>
+<tr><td><span class="tag">hoch</span> Geldbeträge als <code>double</code></td><td><code>bank-common/Betrag</code>, Events</td><td>auf <code>BigDecimal</code> umstellen, Event-Vertrag abwärtskompatibel halten</td></tr>
+<tr><td><span class="tag">hoch</span> Actuator offen</td><td><code>SecurityConfig</code>, <code>exposure.include=*</code></td><td>nur <code>health</code> öffentlich, Rest absichern</td></tr>
+<tr><td>Zugangsdaten im Klartext</td><td><code>application.properties</code>, <code>compose.yml</code></td><td>Umgebungsvariablen bzw. <code>.env</code>, in Kubernetes Secrets</td></tr>
+<tr><td>Issuer und JWK-URI fest im Code</td><td><code>girokonto-service/.../SecurityConfig</code></td><td>aus Properties lesen</td></tr>
+<tr><td><code>trusted.packages=*</code></td><td>Kafka-Consumer-Properties</td><td>auf <code>com.bank.common.events</code> beschränken</td></tr>
+<tr><td>Flyway und <code>ddl-auto=update</code> parallel</td><td>alle Services</td><td><code>ddl-auto=validate</code></td></tr>
+<tr><td>Falscher Statuscode</td><td><code>NoGirokontoFoundException</code> liefert 500</td><td>404</td></tr>
+<tr><td>Fast keine Tests</td><td>nur <code>admin-server</code> und Teile von <code>girokonto-service</code> und <code>zahlungs-service</code></td><td>Agent <code>test-engineer</code></td></tr>
+<tr><td>Veraltetes Basis-Image</td><td>alle <code>Dockerfile</code></td><td><code>eclipse-temurin:17-jre</code></td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section id="fehler" class="band">
+<div class="wrap">
+<h2>Fehlerbehebung</h2>
+<div class="tbl"><table class="stack">
+<thead><tr><th>Symptom</th><th>Ursache und Lösung</th></tr></thead>
+<tbody>
+<tr><td><code>JAVA_HOME is not set</code></td><td>JDK 17 installieren und <code>JAVA_HOME</code> setzen, Terminal neu öffnen</td></tr>
+<tr><td>Image-Build: Jar nicht gefunden</td><td>vorher <code>./gradlew clean build -x test</code> ausführen</td></tr>
+<tr><td>401 trotz Token</td><td>Token über <code>localhost:8081</code> holen, weil der Issuer genau so erwartet wird. Ein abgelaufenes Token neu holen.</td></tr>
+<tr><td>Realm nicht gefunden</td><td>Realm <code>myRealm</code> ist nach <code>down -v</code> weg und muss neu angelegt werden (Schritt 5)</td></tr>
+<tr><td><code>Connection to kafka:9093 refused</code></td><td>Kafka startet noch. <code>docker compose restart &lt;service&gt;</code></td></tr>
+<tr><td>Listener erhält <code>LinkedHashMap</code></td><td>Typ-Alias fehlt in der <code>KafkaConfig</code> des Empfängers</td></tr>
+<tr><td><code>UnknownHostException: girokonto-db</code></td><td>Beim Start außerhalb von Docker <code>localhost</code>-URLs setzen (siehe oben)</td></tr>
+<tr><td>Flyway <code>checksum mismatch</code></td><td>Eine vorhandene Migration wurde geändert. Änderung zurücknehmen und eine neue Version anlegen.</td></tr>
+<tr><td>Port belegt</td><td>Lokale PostgreSQL auf 5432 oder ein anderer Dienst auf 8081 oder 9000 läuft. Dienst stoppen oder Port in <code>compose.yml</code> ändern.</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<footer class="band"><div class="wrap">Stand: Dezember 2026, erstellt aus dem Quellcode des Repositories (Branch <code>claude-setup</code>). Versionen stammen aus <code>build.gradle</code>, <code>compose.yml</code> und <code>gradle-wrapper.properties</code>.</div></footer>
+
+<script>
+{
+  for (const b of document.querySelectorAll('.copy')) {
+    b.addEventListener('click', async () => {
+      const t = b.parentElement.querySelector('code').textContent;
+      try { await navigator.clipboard.writeText(t); b.textContent = 'Kopiert'; }
+      catch (e) { b.textContent = 'Nicht möglich'; }
+      setTimeout(() => { b.textContent = 'Kopieren'; }, 1600);
+    });
+  }
+}
+</script>
+</body>
+</html>

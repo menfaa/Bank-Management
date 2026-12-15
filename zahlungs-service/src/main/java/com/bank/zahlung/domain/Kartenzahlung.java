@@ -15,7 +15,8 @@ import com.bank.common.Betrag;
 @DiscriminatorValue("KARTE") // JPA: Diskriminatorwert für Vererbung (Single Table Inheritance)
 public class Kartenzahlung extends Zahlung {
 
-    @Column(nullable = false) // JPA: Spalte darf nicht null sein
+    // Single Table Inheritance: Bei SEPA-Zahlungen bleibt diese Spalte leer, deshalb nullable
+    @Column(nullable = true)
     private String girokontoIban; // IBAN des zugehörigen Girokontos
 
     @Column(nullable = true) // JPA: Spalte darf null sein (optional)
